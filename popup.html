@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            width: 400px;
+            min-height: 500px;
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            margin: 5px 0 0 0;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .section h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px 5px 5px 0;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .btn.active {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .input-group {
+            margin-bottom: 10px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        .input-group input::placeholder,
+        .input-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+        
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+        
+        .log-entry.info { color: #4CAF50; }
+        .log-entry.warn { color: #FF9800; }
+        .log-entry.error { color: #F44336; }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.3);
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .tab-container {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tab:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+        
+        .tab:last-child {
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .tab.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Extension Injector</h1>
+        <p>Advanced Browser Reverse Engineering</p>
+    </div>
+
+    <div class="tab-container">
+        <button class="tab active" data-tab="main">Main</button>
+        <button class="tab" data-tab="network">Network</button>
+        <button class="tab" data-tab="inject">Inject</button>
+        <button class="tab" data-tab="logs">Logs</button>
+    </div>
+
+    <!-- Main Tab -->
+    <div class="tab-content active" id="main">
+        <div class="section">
+            <h3>🎯 Quick Actions</h3>
+            <button class="btn" id="extractData">📊 Extract Data</button>
+            <button class="btn" id="highlightInputs">🎯 Highlight Inputs</button>
+            <button class="btn" id="bypassCSP">🔓 Bypass CSP</button>
+            <button class="btn" id="interceptFetch">🕸️ Intercept Requests</button>
+        </div>
+
+        <div class="section">
+            <h3>⚙️ Settings</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span>Auto Intercept</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoIntercept">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Auto Inject</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoInject">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="requestCount">0</div>
+                <div class="stat-label">Requests</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="scriptCount">0</div>
+                <div class="stat-label">Scripts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Tab -->
+    <div class="tab-content" id="network">
+        <div class="section">
+            <h3>🌐 Network Monitoring</h3>
+            <button class="btn" id="startInterception">▶️ Start</button>
+            <button class="btn" id="stopInterception">⏹️ Stop</button>
+            <button class="btn" id="clearRequests">🗑️ Clear</button>
+        </div>
+
+        <div class="section">
+            <h3>📡 Captured Requests</h3>
+            <div class="log" id="networkLog">
+                <div class="log-entry info">Network monitoring ready...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inject Tab -->
+    <div class="tab-content" id="inject">
+        <div class="section">
+            <h3>💉 Script Injection</h3>
+            <div class="input-group">
+                <label>JavaScript Code:</label>
+                <textarea id="customScript" rows="6" placeholder="console.log('Hello from injected script!');"></textarea>
+            </div>
+            <button class="btn" id="injectScript">🚀 Inject Script</button>
+        </div>
+
+        <div class="section">
+            <h3>🎯 Element Selector</h3>
+            <div class="input-group">
+                <label>CSS Selector:</label>
+                <input type="text" id="elementSelector" placeholder="input[type='password']">
+            </div>
+            <button class="btn" id="highlightElements">✨ Highlight</button>
+            <button class="btn" id="clickElement">👆 Click</button>
+        </div>
+
+        <div class="section">
+            <h3>📝 Form Automation</h3>
+            <div class="input-group">
+                <label>Form Data (JSON):</label>
+                <textarea id="formData" rows="3" placeholder='{"#username": "test", "#password": "123"}'></textarea>
+            </div>
+            <button class="btn" id="fillForm">📝 Fill Form</button>
+        </div>
+    </div>
+
+    <!-- Logs Tab -->
+    <div class="tab-content" id="logs">
+        <div class="section">
+            <h3>📋 Activity Logs</h3>
+            <button class="btn" id="clearLogs">🗑️ Clear Logs</button>
+            <button class="btn" id="exportLogs">💾 Export</button>
+        </div>
+
+        <div class="section">
+            <div class="log" id="activityLog">
+                <div class="log-entry info">[INFO] Extension initialized</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
